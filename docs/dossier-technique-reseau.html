@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Nuvex ASTRAL Connect — Dossier technique</title>
+<style>
+  @page { size: A4; margin: 20mm 16mm 18mm; }
+  :root {
+    --navy: #0b1f3a;
+    --navy-2: #12294f;
+    --gold: #b8872b;
+    --gold-light: #f2cd82;
+    --ink: #1c2430;
+    --muted: #5b6676;
+    --line: #dde2ea;
+    --bg-soft: #f6f7fa;
+    --ok: #1c7a4d;
+    --warn: #9a5a00;
+    --err: #a6342b;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; color: var(--ink); font-size: 11.5px; line-height: 1.55; margin: 0; }
+  h1, h2, h3 { font-family: 'Space Grotesk', 'Inter', sans-serif; color: var(--navy); margin: 0 0 6px; }
+  h1 { font-size: 26px; }
+  h2 { font-size: 16px; margin-top: 0; }
+  h3 { font-size: 12.5px; color: var(--navy-2); text-transform: uppercase; letter-spacing: 0.04em; }
+  p { margin: 0 0 8px; }
+  .muted { color: var(--muted); }
+  .section { page-break-before: always; padding-top: 2mm; }
+  .section:first-child { page-break-before: avoid; }
+  .cover { page-break-before: avoid; text-align: center; padding-top: 55mm; }
+  .cover .brand { font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); font-weight: 700; margin-bottom: 18px; }
+  .cover h1 { font-size: 34px; margin-bottom: 8px; }
+  .cover .sub { font-size: 14px; color: var(--muted); margin-bottom: 40px; }
+  .cover .meta { font-size: 11px; color: var(--muted); border-top: 1px solid var(--line); display: inline-block; padding-top: 14px; margin-top: 30px; }
+  .badge-row { display: flex; gap: 8px; justify-content: center; margin-top: 20px; }
+  .pill { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 10.5px; color: var(--navy-2); background: var(--bg-soft); }
+
+  .callout { border-left: 4px solid var(--gold); background: var(--bg-soft); padding: 10px 14px; border-radius: 4px; margin: 12px 0; }
+  .callout.warn { border-left-color: var(--warn); }
+  .callout.err { border-left-color: var(--err); }
+  .callout.ok { border-left-color: var(--ok); }
+  .callout b { color: var(--navy); }
+
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 10.8px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--bg-soft); color: var(--navy-2); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.03em; }
+  tr:last-child td { border-bottom: none; }
+  code, .mono { font-family: 'SFMono-Regular', ui-monospace, Menlo, monospace; font-size: 10.5px; background: var(--bg-soft); padding: 1px 5px; border-radius: 3px; }
+
+  .steps { counter-reset: step; list-style: none; margin: 0 0 14px; padding: 0; }
+  .steps li { counter-increment: step; position: relative; padding: 4px 0 10px 30px; border-left: 1.5px solid var(--line); margin-left: 11px; }
+  .steps li:last-child { border-left-color: transparent; }
+  .steps li::before { content: counter(step); position: absolute; left: -12px; top: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 10.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .steps li b { color: var(--navy); }
+
+  .diagram { display: flex; align-items: stretch; gap: 0; margin: 16px 0 20px; }
+  .diagram .box { flex: 1; border: 1.5px solid var(--navy-2); border-radius: 8px; padding: 10px 12px; font-size: 10.5px; }
+  .diagram .box h4 { margin: 0 0 4px; color: var(--navy); font-size: 11.5px; }
+  .diagram .box .role { color: var(--gold); font-weight: 700; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 4px; }
+  .diagram .arrow { width: 26px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 16px; }
+
+  footer.pagefoot { position: fixed; bottom: 4mm; left: 16mm; right: 16mm; font-size: 8.5px; color: var(--muted); display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 4px; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .checklist { list-style: none; margin: 0; padding: 0; }
+  .checklist li { padding: 5px 0 5px 22px; border-bottom: 1px dashed var(--line); position: relative; }
+  .checklist li::before { content: '☐'; position: absolute; left: 0; color: var(--navy-2); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<section class="cover">
+  <div class="brand">Nuvex Technology</div>
+  <h1>Nuvex ASTRAL Connect</h1>
+  <div class="sub">Dossier technique de mise en service — réseau Internet commercialisé par vouchers</div>
+  <div class="badge-row">
+    <span class="pill">D-Link DSL-2750B · MAC BC:F6:85:58:3D:D8</span>
+    <span class="pill">Box Airtel 4G/5G</span>
+    <span class="pill">Linksys WRT54G</span>
+  </div>
+  <div class="meta">Préparé pour Gabriel-Anthony — Nuvex Technology · Libreville, Gabon<br>Version du 2 décembre 2026</div>
+</section>
+
+<!-- SECTION 1 — ARCHITECTURE -->
+<section class="section">
+  <h3>Fiche 1 / 4</h3>
+  <h2>Architecture réseau — qui fait quoi</h2>
+  <p class="muted">À lire en premier : elle explique pourquoi le D-Link seul, même avec une clé USB branchée dessus, ne peut pas « faire » les vouchers.</p>
+
+  <div class="callout warn">
+    <b>Point important à clarifier tout de suite :</b> le D-Link DSL-2750B est un routeur ADSL grand public. D'après sa documentation officielle, son port USB sert uniquement au partage de fichiers et d'imprimante (serveur Samba/FTP) — il n'a ni portail captif, ni gestion de vouchers, ni serveur RADIUS d'accès Internet. Y brancher une clé USB ne le fera pas « émettre » des vouchers : ce n'est pas une fonction que ce boîtier possède, quel que soit le contenu de la clé.
+  </div>
+
+  <p>Dans le cahier des charges initial, l'architecture prévue sépare bien deux rôles, et c'est la bonne approche :</p>
+
+  <div class="diagram">
+    <div class="box">
+      <div class="role">Accès Internet</div>
+      <h4>Box Airtel 4G/5G</h4>
+      Fournit la connexion Internet. Reste en mode modem/routeur simple.
+    </div>
+    <div class="arrow">→</div>
+    <div class="box">
+      <div class="role">Plan de données — portail</div>
+      <h4>Linksys WRT54G<br>(à passer sous OpenWrt)</h4>
+      C'est LUI qui doit faire tourner le portail captif (redirection, saisie du code voucher, coupure de connexion à expiration). C'est le seul boîtier des trois capable de cela, et seulement une fois reflashé avec un firmware libre (OpenWrt).
+    </div>
+    <div class="arrow">→</div>
+    <div class="box">
+      <div class="role">Diffusion WiFi</div>
+      <h4>D-Link DSL-2750B</h4>
+      Reste en point d'accès WiFi secondaire (DHCP désactivé), pour étendre la couverture. Ne gère aucun voucher lui-même.
+    </div>
+  </div>
+
+  <h3>Ce que chaque boîtier peut réellement faire</h3>
+  <table>
+    <thead><tr><th>Boîtier</th><th>Rôle réel</th><th>Portail captif / vouchers ?</th></tr></thead>
+    <tbody>
+      <tr><td><b>Box Airtel 4G/5G</b></td><td>Fournit l'accès Internet (opérateur)</td><td class="muted">Non — pas sa fonction</td></tr>
+      <tr><td><b>Linksys WRT54G</b></td><td>Doit devenir le cœur du portail (OpenWrt + logiciel de portail captif)</td><td><b>Oui, après reflashage</b> — à valider selon la révision matérielle exacte (v1 à v8 existent, mémoire très limitée sur les anciennes révisions)</td></tr>
+      <tr><td><b>D-Link DSL-2750B</b></td><td>Point d'accès WiFi / switch</td><td class="muted">Non — firmware d'origine sans portail captif ni RADIUS d'accès</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <b>En attendant que le portail captif soit opérationnel</b>, la Fiche 3 propose une solution honnête : un vrai lot de vouchers, généré avec le même algorithme sécurisé que l'application, vendu et activé <b>manuellement</b> par un agent (carnet imprimé + feuille de suivi), le temps que l'intégration technique avec le routeur soit terminée.
+  </div>
+</section>
+
+<!-- SECTION 2 — D-LINK CONFIG -->
+<section class="section">
+  <h3>Fiche 2 / 4</h3>
+  <h2>Configuration du D-Link DSL-2750B (en point d'accès secondaire)</h2>
+  <p class="muted">Basé sur le manuel officiel D-Link DSL-2750B (toutes révisions B1/D1/T1/E1 — les menus peuvent légèrement varier selon la version du firmware).</p>
+
+  <ol class="steps">
+    <li><b>Connexion à l'administration.</b> Brancher un câble réseau entre un ordinateur et un port LAN du D-Link. Ouvrir un navigateur sur <code>192.168.1.1</code>. Identifiants par défaut : <code>admin</code> / <code>admin</code> — à changer immédiatement dans <code>Management &gt; Access Control &gt; Passwords</code>.</li>
+    <li><b>Désactiver le DHCP du D-Link.</b> Menu <code>Setup &gt; Local Network &gt; DHCP Server Settings</code> : décocher le serveur DHCP. C'est le Linksys/OpenWrt (une fois en place) qui doit distribuer les adresses IP, pour que tout le réseau passe par le portail captif. Tant que le Linksys n'est pas prêt, laisser le DHCP activé temporairement pour pouvoir utiliser le réseau.</li>
+    <li><b>Relier le D-Link au reste du réseau.</b> Un câble du port LAN du Linksys (une fois configuré) vers un port LAN du D-Link — jamais vers son port WAN/DSL, qui ne sert que pour une ligne ADSL.</li>
+    <li><b>Configurer le WiFi.</b> Menu <code>Setup &gt; Wireless</code> : SSID recommandé « Nuvex-ASTRAL-Connect », sécurité WPA2/WPA3-Personal, mot de passe du réseau différent du mot de passe d'administration. Activer <b>User Isolation</b> pour empêcher les clients de se voir entre eux (sécurité de base pour un réseau public).</li>
+    <li><b>Limiter le nombre de clients</b> si l'option <i>Max Clients</i> est disponible dans les réglages WiFi avancés, pour éviter la saturation.</li>
+    <li><b>Ne pas utiliser le port USB pour les vouchers.</b> Il peut en revanche servir, si besoin, à partager un reçu ou une affiche de tarifs depuis une clé USB vers le réseau local (serveur de fichiers) — utile, mais sans lien avec la validation des vouchers.</li>
+  </ol>
+
+  <div class="callout err">
+    <b>Ne pas brancher le D-Link directement sur la box Airtel comme routeur principal</b> si l'objectif est de facturer l'accès : dans ce montage, rien ne contrôle qui se connecte, et aucun voucher n'est appliqué. Le D-Link doit rester en aval du boîtier qui fait le portail captif.
+  </div>
+</section>
+
+<!-- SECTION 3 — VOUCHERS MANUELS -->
+<section class="section">
+  <h3>Fiche 3 / 4</h3>
+  <h2>Vouchers prêts à vendre dès maintenant (vente manuelle)</h2>
+  <p>En attendant que le portail captif automatique soit branché, voici un vrai lot de vouchers généré avec l'algorithme sécurisé Nuvex ASTRAL (alphabet sans caractères ambigus, tirage cryptographique, caractère de contrôle anti-erreur) — le carnet détaillé est dans le document séparé <b>« Carnet de vouchers »</b>.</p>
+
+  <table>
+    <thead><tr><th>Plan</th><th>Description</th><th>Prix (exemple — à ajuster)</th><th>Quantité générée</th></tr></thead>
+    <tbody id="plans-table-body"><tr><td><b>1 heure WiFi</b></td><td>1 heure de connexion  1 appareil</td><td>300 FCFA</td><td>20</td></tr>
+<tr><td><b>24 heures WiFi</b></td><td>24 heures de connexion  2 appareils</td><td>1 000 FCFA</td><td>15</td></tr>
+<tr><td><b>7 jours WiFi</b></td><td>7 jours de connexion  2 appareils</td><td>5 000 FCFA</td><td>10</td></tr>
+</tbody>
+  </table>
+
+  <h3>Comment les vendre manuellement</h3>
+  <ol class="steps">
+    <li><b>Un agent vend le voucher</b> (carte imprimée avec code + secret cachés sous une pellicule, ou remis sur papier) et encaisse le paiement.</li>
+    <li><b>Le client fournit le code</b> au point WiFi actuel (même sans portail automatique, un agent peut noter manuellement l'heure de début et la durée achetée).</li>
+    <li><b>L'agent coche la feuille de suivi</b> (fournie en CSV/Excel) : code vendu, date/heure, nom du vendeur. Cela garantit zéro perte de traçabilité en attendant l'automatisation.</li>
+    <li><b>Dès que tu crées ton compte</b> dans l'application Nuvex ASTRAL Connect, je peux importer ce même lot dans le système, pour qu'il soit reconnu automatiquement dès que le portail captif sera branché — sans avoir à réimprimer de nouveaux vouchers.</li>
+  </ol>
+
+  <div class="callout ok">
+    <b>Sécurité :</b> chaque voucher a un <i>secret</i> distinct de son code visible. Le secret n'est jamais stocké en clair dans la base de données — seul son empreinte cryptographique (SHA-256) l'est. Ne communique le secret qu'au moment de la vente.
+  </div>
+</section>
+
+<!-- SECTION 4 — CHECKLIST -->
+<section class="section">
+  <h3>Fiche 4 / 4</h3>
+  <h2>Checklist de mise en service</h2>
+
+  <div class="two-col">
+    <div>
+      <h3>Côté réseau (toi / un technicien sur place)</h3>
+      <ul class="checklist">
+        <li>Relever la révision matérielle exacte du Linksys WRT54G (étiquette sous le boîtier : « Ver. 2 », « Ver. 5 », « Ver. 8 »…)</li>
+        <li>Me communiquer cette révision pour confirmer la compatibilité OpenWrt et la procédure de flashage exacte</li>
+        <li>Flasher le Linksys en OpenWrt (procédure fournie une fois la révision connue — risque de « brick » si la mauvaise image est utilisée, donc étape à faire avec précaution)</li>
+        <li>Installer un paquet de portail captif sur OpenWrt (ex. nodogsplash) une fois le firmware en place</li>
+        <li>Reconfigurer le D-Link en point d'accès secondaire (Fiche 2)</li>
+        <li>Vérifier la couverture WiFi réelle sur le site (ADDS / zone concernée)</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Côté application (moi, pendant ce temps)</h3>
+      <ul class="checklist">
+        <li>Tu crées ton compte sur l'application Nuvex ASTRAL Connect</li>
+        <li>Je crée ton organisation et j'y importe le lot de vouchers déjà généré</li>
+        <li>Je prépare le pont technique entre OpenWrt/nodogsplash et l'application (synchronisation des vouchers, validation des codes)</li>
+        <li>Je prépare l'intégration RADIUS si la révision du Linksys le permet</li>
+        <li>Revue de la partie développeur de ongadds.lovable.app (dès que tu me donnes les accès)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout">
+    <b>En résumé :</b> les vouchers « papier » peuvent démarrer aujourd'hui (Fiche 3). Le branchement automatique au D-Link/réseau attend une seule chose de ton côté : la révision exacte du Linksys WRT54G, pour éviter de l'endommager avec le mauvais firmware.
+  </div>
+</section>
+
+<footer class="pagefoot">
+  <span>Nuvex ASTRAL Connect — Dossier technique confidentiel</span>
+  <span>Nuvex Technology · Libreville, Gabon</span>
+</footer>
+
+</body>
+</html>
