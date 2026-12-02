@@ -78,7 +78,7 @@
   <div class="badge-row">
     <span class="pill">D-Link DSL-2750B · MAC BC:F6:85:58:3D:D8</span>
     <span class="pill">Box Airtel 4G/5G</span>
-    <span class="pill">Linksys WRT54G</span>
+    <span class="pill">Linksys WRT54GL v1.1</span>
   </div>
   <div class="meta">Préparé pour Gabriel-Anthony — Nuvex Technology · Libreville, Gabon<br>Version du 2 décembre 2026</div>
 </section>
@@ -104,8 +104,8 @@
     <div class="arrow">→</div>
     <div class="box">
       <div class="role">Plan de données — portail</div>
-      <h4>Linksys WRT54G<br>(à passer sous OpenWrt)</h4>
-      C'est LUI qui doit faire tourner le portail captif (redirection, saisie du code voucher, coupure de connexion à expiration). C'est le seul boîtier des trois capable de cela, et seulement une fois reflashé avec un firmware libre (OpenWrt).
+      <h4>Linksys WRT54GL v1.1<br>(à passer sous DD-WRT)</h4>
+      C'est LUI qui doit faire tourner le portail captif (CoovaChilli/Chillispot — redirection, saisie du code voucher, coupure à expiration). Ton modèle exact (WRT54GL, 4 Mo de flash) est historiquement LE routeur de référence pour ce montage, utilisé dans des milliers de cybercafés dans le monde.
     </div>
     <div class="arrow">→</div>
     <div class="box">
@@ -120,10 +120,14 @@
     <thead><tr><th>Boîtier</th><th>Rôle réel</th><th>Portail captif / vouchers ?</th></tr></thead>
     <tbody>
       <tr><td><b>Box Airtel 4G/5G</b></td><td>Fournit l'accès Internet (opérateur)</td><td class="muted">Non — pas sa fonction</td></tr>
-      <tr><td><b>Linksys WRT54G</b></td><td>Doit devenir le cœur du portail (OpenWrt + logiciel de portail captif)</td><td><b>Oui, après reflashage</b> — à valider selon la révision matérielle exacte (v1 à v8 existent, mémoire très limitée sur les anciennes révisions)</td></tr>
+      <tr><td><b>Linksys WRT54GL v1.1</b></td><td>Doit devenir le cœur du portail (DD-WRT + CoovaChilli)</td><td><b>Oui, confirmé</b> — ta révision (GL, 4 Mo de flash / 16 Mo de RAM) est officiellement listée comme compatible avec le module Hotspot/Chillispot de DD-WRT</td></tr>
       <tr><td><b>D-Link DSL-2750B</b></td><td>Point d'accès WiFi / switch</td><td class="muted">Non — firmware d'origine sans portail captif ni RADIUS d'accès</td></tr>
     </tbody>
   </table>
+
+  <div class="callout warn">
+    <b>Une pièce manque encore :</b> CoovaChilli (le logiciel de portail captif de DD-WRT) exige un serveur RADIUS externe pour valider les codes — ce n'est pas optionnel. Ce serveur doit tourner quelque part en permanence (petit serveur chez toi, ou un petit serveur loué en ligne) et être relié à la base de données des vouchers. C'est la prochaine pièce technique à construire — elle n'existe pas encore.
+  </div>
 
   <div class="callout">
     <b>En attendant que le portail captif soit opérationnel</b>, la Fiche 3 propose une solution honnête : un vrai lot de vouchers, généré avec le même algorithme sécurisé que l'application, vendu et activé <b>manuellement</b> par un agent (carnet imprimé + feuille de suivi), le temps que l'intégration technique avec le routeur soit terminée.
@@ -138,7 +142,7 @@
 
   <ol class="steps">
     <li><b>Connexion à l'administration.</b> Brancher un câble réseau entre un ordinateur et un port LAN du D-Link. Ouvrir un navigateur sur <code>192.168.1.1</code>. Identifiants par défaut : <code>admin</code> / <code>admin</code> — à changer immédiatement dans <code>Management &gt; Access Control &gt; Passwords</code>.</li>
-    <li><b>Désactiver le DHCP du D-Link.</b> Menu <code>Setup &gt; Local Network &gt; DHCP Server Settings</code> : décocher le serveur DHCP. C'est le Linksys/OpenWrt (une fois en place) qui doit distribuer les adresses IP, pour que tout le réseau passe par le portail captif. Tant que le Linksys n'est pas prêt, laisser le DHCP activé temporairement pour pouvoir utiliser le réseau.</li>
+    <li><b>Désactiver le DHCP du D-Link.</b> Menu <code>Setup &gt; Local Network &gt; DHCP Server Settings</code> : décocher le serveur DHCP. C'est le Linksys/DD-WRT (une fois en place) qui doit distribuer les adresses IP, pour que tout le réseau passe par le portail captif. Tant que le Linksys n'est pas prêt, laisser le DHCP activé temporairement pour pouvoir utiliser le réseau.</li>
     <li><b>Relier le D-Link au reste du réseau.</b> Un câble du port LAN du Linksys (une fois configuré) vers un port LAN du D-Link — jamais vers son port WAN/DSL, qui ne sert que pour une ligne ADSL.</li>
     <li><b>Configurer le WiFi.</b> Menu <code>Setup &gt; Wireless</code> : SSID recommandé « Nuvex-ASTRAL-Connect », sécurité WPA2/WPA3-Personal, mot de passe du réseau différent du mot de passe d'administration. Activer <b>User Isolation</b> pour empêcher les clients de se voir entre eux (sécurité de base pour un réseau public).</li>
     <li><b>Limiter le nombre de clients</b> si l'option <i>Max Clients</i> est disponible dans les réglages WiFi avancés, pour éviter la saturation.</li>
@@ -186,10 +190,12 @@
     <div>
       <h3>Côté réseau (toi / un technicien sur place)</h3>
       <ul class="checklist">
-        <li>Relever la révision matérielle exacte du Linksys WRT54G (étiquette sous le boîtier : « Ver. 2 », « Ver. 5 », « Ver. 8 »…)</li>
-        <li>Me communiquer cette révision pour confirmer la compatibilité OpenWrt et la procédure de flashage exacte</li>
-        <li>Flasher le Linksys en OpenWrt (procédure fournie une fois la révision connue — risque de « brick » si la mauvaise image est utilisée, donc étape à faire avec précaution)</li>
-        <li>Installer un paquet de portail captif sur OpenWrt (ex. nodogsplash) une fois le firmware en place</li>
+        <li><s>Relever la révision matérielle du Linksys</s> — fait : WRT54GL v1.1</li>
+        <li>Télécharger le firmware DD-WRT « standard » officiel pour « Linksys WRT54GL » (fiche modèle sur dd-wrt.com) — pas un lien générique</li>
+        <li>Sauvegarder la configuration actuelle du Linksys avant de flasher (par précaution)</li>
+        <li><s>Me communiquer la révision du Linksys</s> — fait : WRT54GL v1.1, confirmée compatible DD-WRT + Hotspot (CoovaChilli)</li>
+        <li>Flasher le Linksys en DD-WRT (build « standard » ou supérieur, téléchargé depuis la fiche officielle du modèle sur dd-wrt.com — jamais un lien générique, pour éviter un brick) via l'interface Linksys d'origine (<code>Administration &gt; Firmware Upgrade</code>)</li>
+        <li>Activer et configurer l'onglet <code>Services &gt; Hotspot</code> (CoovaChilli) une fois DD-WRT en place</li>
         <li>Reconfigurer le D-Link en point d'accès secondaire (Fiche 2)</li>
         <li>Vérifier la couverture WiFi réelle sur le site (ADDS / zone concernée)</li>
       </ul>
@@ -199,7 +205,7 @@
       <ul class="checklist">
         <li>Tu crées ton compte sur l'application Nuvex ASTRAL Connect</li>
         <li>Je crée ton organisation et j'y importe le lot de vouchers déjà généré</li>
-        <li>Je prépare le pont technique entre OpenWrt/nodogsplash et l'application (synchronisation des vouchers, validation des codes)</li>
+        <li>Je prépare le serveur RADIUS (exigé par CoovaChilli) qui validera les codes vouchers directement depuis la base de données de l'application</li>
         <li>Je prépare l'intégration RADIUS si la révision du Linksys le permet</li>
         <li>Revue de la partie développeur de ongadds.lovable.app (dès que tu me donnes les accès)</li>
       </ul>
@@ -207,7 +213,7 @@
   </div>
 
   <div class="callout">
-    <b>En résumé :</b> les vouchers « papier » peuvent démarrer aujourd'hui (Fiche 3). Le branchement automatique au D-Link/réseau attend une seule chose de ton côté : la révision exacte du Linksys WRT54G, pour éviter de l'endommager avec le mauvais firmware.
+    <b>En résumé :</b> les vouchers « papier » peuvent démarrer aujourd'hui (Fiche 3). Le Linksys WRT54GL v1.1 est confirmé compatible avec le montage DD-WRT + CoovaChilli. Il reste deux choses à décider ensemble avant le branchement automatique : qui flashe physiquement le Linksys (toi, ou un technicien sur place), et où fera tourner le serveur RADIUS que CoovaChilli exige pour valider les codes.
   </div>
 </section>
 
