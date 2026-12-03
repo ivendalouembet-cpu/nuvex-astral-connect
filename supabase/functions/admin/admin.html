@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>NUVEX ASTRAL Connect — Administration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0b1220; --navy-2:#111b30; --surface:#16213a; --surface-2:#1c2a49;
+    --border:#28395e; --gold:#e8b94d; --gold-soft:#f3d898;
+    --text:#eef1f8; --text-dim:#9fb0cf; --ok:#3ecf8e; --err:#ff6b6b; --warn:#ffb85c;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,var(--navy),var(--navy-2));color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;min-height:100vh}
+  h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif;margin:0 0 4px}
+  a{color:var(--gold)}
+  .wrap{max-width:1180px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-left,0px)) 64px max(16px,env(safe-area-inset-right,0px))}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:16px max(20px,env(safe-area-inset-left,0px));
+    border-bottom:1px solid var(--border);background:rgba(11,18,32,.85);position:sticky;top:0;z-index:20;backdrop-filter:blur(8px)}
+  .brand{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk';font-weight:700;letter-spacing:.3px}
+  .brand .mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--gold),#a97a1f);
+    display:flex;align-items:center;justify-content:center;color:#1a1304;font-weight:700;font-size:14px}
+  .brand .tm{font-size:10px;vertical-align:super;opacity:.8}
+  .userbox{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--text-dim)}
+  .btn{appearance:none;border:1px solid var(--border);background:var(--surface);color:var(--text);
+    padding:9px 16px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s;font-family:inherit}
+  .btn:hover{border-color:var(--gold)}
+  .btn.primary{background:linear-gradient(135deg,var(--gold),#c89530);color:#1a1304;border:none}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.danger{border-color:var(--err);color:var(--err);background:transparent}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.small{padding:6px 12px;font-size:12.5px}
+  nav.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:22px 0 20px;border-bottom:1px solid var(--border);padding-bottom:0}
+  nav.tabs button{background:none;border:none;color:var(--text-dim);font-family:'Inter';font-weight:600;font-size:14px;
+    padding:10px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+  nav.tabs button.active{color:var(--gold);border-color:var(--gold)}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:18px}
+  .grid{display:grid;gap:16px}
+  .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+  .grid.cols-2{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:720px){.grid.cols-3,.grid.cols-2{grid-template-columns:1fr}}
+  .stat{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:16px}
+  .stat .num{font-family:'Space Grotesk';font-size:28px;font-weight:700;color:var(--gold)}
+  .stat .label{font-size:12.5px;color:var(--text-dim);margin-top:4px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{text-align:left;color:var(--text-dim);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+  td{padding:9px 10px;border-bottom:1px solid rgba(40,57,94,.5);vertical-align:middle}
+  tr:hover td{background:rgba(255,255,255,.02)}
+  .tablewrap{overflow-x:auto;margin-top:4px}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+  label{display:block;font-size:12.5px;color:var(--text-dim);margin:0 0 5px;font-weight:600}
+  input,select,textarea{width:100%;background:var(--navy);border:1px solid var(--border);color:var(--text);
+    padding:10px 12px;border-radius:9px;font-size:14px;font-family:inherit}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
+  .field{margin-bottom:14px}
+  .row-form{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+  .row-form .field{flex:1;min-width:140px;margin-bottom:0}
+  .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.2px}
+  .badge.ok{background:rgba(62,207,142,.15);color:var(--ok)}
+  .badge.warn{background:rgba(255,184,92,.15);color:var(--warn)}
+  .badge.err{background:rgba(255,107,107,.15);color:var(--err)}
+  .badge.idle{background:rgba(159,176,207,.15);color:var(--text-dim)}
+  .muted{color:var(--text-dim);font-size:13px}
+  .callout{border-radius:10px;padding:12px 14px;font-size:13.5px;margin:10px 0}
+  .callout.warn{background:rgba(255,184,92,.1);border:1px solid rgba(255,184,92,.35);color:var(--warn)}
+  .callout.ok{background:rgba(62,207,142,.1);border:1px solid rgba(62,207,142,.35);color:var(--ok)}
+  .callout.err{background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.35);color:var(--err)}
+  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .login-card{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px}
+  .hidden{display:none !important}
+  .secret-box{font-family:ui-monospace,monospace;background:var(--navy);border:1px dashed var(--gold);border-radius:8px;
+    padding:10px;font-size:12.5px;max-height:240px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.25);border-top-color:var(--gold);
+    border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .tag-prefix{font-size:11px;color:var(--text-dim)}
+</style>
+</head>
+<body>
+
+<div id="login-screen" class="login-wrap">
+  <div class="login-card">
+    <h1 style="font-size:20px">NUVEX ASTRAL <span style="color:var(--gold)">Connect</span></h1>
+    <p class="muted" style="margin:4px 0 20px">Espace administrateur — Nuvex Connect</p>
+    <div class="field"><label>E-mail</label><input id="login-email" type="email" autocomplete="username" /></div>
+    <div class="field"><label>Mot de passe</label><input id="login-password" type="password" autocomplete="current-password" /></div>
+    <button id="login-btn" class="btn primary" style="width:100%">Se connecter</button>
+    <div style="text-align:center;margin:14px 0 0">
+      <a id="toggle-signup" href="javascript:void(0)" style="font-size:13px">Première connexion ? Créer le compte administrateur</a>
+    </div>
+    <div id="login-msg" class="callout hidden" style="margin-top:14px"></div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="topbar">
+    <div class="brand"><span class="mark">N</span>NUVEX ASTRAL <span style="color:var(--gold)">Connect</span><span class="tm">™</span></div>
+    <div class="userbox">
+      <span id="user-email"></span>
+      <button class="btn small" id="signout-btn">Déconnexion</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div id="claim-banner" class="callout warn hidden">
+      Votre compte n'est pas encore rattaché à l'organisation <strong>Nuvex Connect</strong>.
+      <button class="btn small primary" id="claim-btn" style="margin-left:10px">Devenir propriétaire de Nuvex Connect</button>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button data-tab="dashboard" class="active">Tableau de bord</button>
+      <button data-tab="plans">Forfaits</button>
+      <button data-tab="vouchers">Vouchers</button>
+      <button data-tab="customers">Clients</button>
+      <button data-tab="settings">Paramètres</button>
+    </nav>
+
+    <section id="tab-dashboard">
+      <div class="grid cols-3">
+        <div class="stat"><div class="num" id="stat-vouchers-dispo">—</div><div class="label">Vouchers disponibles</div></div>
+        <div class="stat"><div class="num" id="stat-vouchers-actifs">—</div><div class="label">Connexions actives (vouchers)</div></div>
+        <div class="stat"><div class="num" id="stat-clients">—</div><div class="label">Comptes clients</div></div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h3>Organisation</h3>
+        <p class="muted">Nuvex Connect — identifiant technique : <span class="mono" id="org-id-display"></span></p>
+      </div>
+    </section>
+
+    <section id="tab-plans" class="hidden">
+      <div class="card">
+        <h3>Nouveau forfait</h3>
+        <div class="row-form">
+          <div class="field"><label>Nom</label><input id="plan-name" placeholder="Ex. 24 heures WiFi" /></div>
+          <div class="field"><label>Type</label>
+            <select id="plan-kind"><option value="time">Temps</option><option value="data">Données</option><option value="combo">Combiné</option><option value="unlimited">Illimité</option><option value="promo">Promo</option></select>
+          </div>
+          <div class="field"><label>Durée (minutes)</label><input id="plan-duration" type="number" min="1" placeholder="1440" /></div>
+          <div class="field"><label>Prix (XAF)</label><input id="plan-price" type="number" min="0" placeholder="100000" /></div>
+          <div class="field"><label>Appareils max.</label><input id="plan-devices" type="number" min="1" value="1" /></div>
+          <button class="btn primary" id="plan-create-btn">Créer le forfait</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Forfaits existants</h3>
+        <div class="tablewrap"><table id="plans-table">
+          <thead><tr><th>Nom</th><th>Type</th><th>Durée</th><th>Prix</th><th>Appareils</th><th>Statut</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section id="tab-vouchers" class="hidden">
+      <div class="card">
+        <h3>Générer un lot de vouchers</h3>
+        <p class="muted">Les secrets en clair ne seront affichés qu'une seule fois, juste après la génération — notez-les ou exportez-les immédiatement.</p>
+        <div class="row-form">
+          <div class="field"><label>Forfait</label><select id="batch-plan"></select></div>
+          <div class="field"><label>Quantité</label><input id="batch-qty" type="number" min="1" max="500" value="10" /></div>
+          <div class="field"><label>Préfixe</label><input id="batch-prefix" maxlength="8" value="NXC" /></div>
+          <button class="btn primary" id="batch-create-btn">Générer</button>
+        </div>
+        <div id="batch-result" class="hidden" style="margin-top:14px">
+          <div class="callout warn">⚠ Secrets affichés une seule fois — exportez-les maintenant.</div>
+          <div class="secret-box" id="batch-secrets"></div>
+          <button class="btn small" id="batch-export-btn" style="margin-top:8px">Exporter en CSV</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Lots existants</h3>
+        <div class="tablewrap"><table id="batches-table">
+          <thead><tr><th>Préfixe</th><th>Forfait</th><th>Qté</th><th>Créé le</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+      <div class="card hidden" id="batch-detail-card">
+        <h3 id="batch-detail-title">Détail du lot</h3>
+        <div class="tablewrap"><table id="batch-detail-table">
+          <thead><tr><th>Code</th><th>Statut</th><th>Temps utilisé</th><th>Activé le</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section id="tab-customers" class="hidden">
+      <div class="card">
+        <h3>Nouveau client (compte abonné)</h3>
+        <div class="grid cols-2">
+          <div class="field"><label>Nom complet</label><input id="cust-name" /></div>
+          <div class="field"><label>Téléphone</label><input id="cust-phone" /></div>
+          <div class="field"><label>E-mail</label><input id="cust-email" /></div>
+          <div class="field"><label>Adresse</label><input id="cust-address" /></div>
+          <div class="field"><label>Forfait</label><select id="cust-plan"></select></div>
+          <div class="field"><label>Statut initial</label>
+            <select id="cust-status"><option value="pending_review">En attente de vérification</option><option value="active">Actif</option></select>
+          </div>
+        </div>
+        <button class="btn primary" id="cust-create-btn">Créer le compte client</button>
+        <div id="cust-create-result" class="hidden" style="margin-top:12px"></div>
+      </div>
+      <div class="card">
+        <h3>Clients enregistrés</h3>
+        <div class="tablewrap"><table id="customers-table">
+          <thead><tr><th>N° de compte</th><th>Nom</th><th>Téléphone</th><th>Forfait</th><th>Statut</th><th>Pièces</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+      <div class="card hidden" id="customer-detail-card">
+        <h3 id="customer-detail-title">Dossier client</h3>
+        <div class="grid cols-2" style="margin-bottom:14px">
+          <div><p class="muted" style="margin:0">Changer le statut</p>
+            <select id="customer-status-select" style="margin-top:6px">
+              <option value="pending_review">En attente de vérification</option>
+              <option value="active">Actif</option>
+              <option value="suspended">Suspendu</option>
+              <option value="closed">Clôturé</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end"><button class="btn small primary" id="customer-status-save">Enregistrer le statut</button></div>
+        </div>
+        <h3 style="font-size:15px">Pièces justificatives</h3>
+        <div class="row-form" style="margin-bottom:10px">
+          <div class="field"><label>Type de pièce</label>
+            <select id="doc-type"><option value="id_card">Pièce d'identité</option><option value="proof_of_address">Justificatif de domicile</option><option value="utility_bill">Facture (ex. SEG)</option><option value="other">Autre</option></select>
+          </div>
+          <div class="field"><label>Fichier</label><input id="doc-file" type="file" accept="image/*,application/pdf" /></div>
+          <button class="btn primary" id="doc-upload-btn">Téléverser</button>
+        </div>
+        <div class="tablewrap"><table id="docs-table">
+          <thead><tr><th>Type</th><th>Fichier</th><th>Téléversé le</th><th>Vérifié</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section id="tab-settings" class="hidden">
+      <div class="card">
+        <h3>Portail captif</h3>
+        <p class="muted">Adresse à renseigner dans DD-WRT (onglet Hotspot → CoovaChilli → Redirect URL) :</p>
+        <div class="secret-box" id="portal-url-display"></div>
+      </div>
+      <div class="card">
+        <h3>Compte</h3>
+        <p class="muted" id="settings-email"></p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+
+const SUPABASE_URL = 'https://kgpyjvhhroeslehldwrf.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_a6MpadIKJ8JDgVJnhMxe6w_04OTpmOq';
+const ORG_ID = 'afae0e47-7b76-4f25-a79b-1c6deb57b52c';
+const PORTAL_URL = 'https://kgpyjvhhroeslehldwrf.supabase.co/functions/v1/portal';
+
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+
+// ---------- Helpers ----------
+const $ = (id) => document.getElementById(id);
+const ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+function randomChars(n) {
+  const bytes = new Uint8Array(n);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => ALPHABET[b % ALPHABET.length]).join('');
+}
+function checksumChar(body) {
+  let sum = 0;
+  for (const ch of body) sum = (sum * 31 + ALPHABET.indexOf(ch)) % 31;
+  return ALPHABET[sum % ALPHABET.length];
+}
+function generateVoucherCode(prefix, bodyLen = 12) {
+  const cleanPrefix = (prefix || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  const body = randomChars(bodyLen);
+  const check = checksumChar(body);
+  return cleanPrefix ? `${cleanPrefix}-${body}${check}` : `${body}${check}`;
+}
+function generateVoucherSecret() { return randomChars(10); }
+async function sha256Hex(text) {
+  const data = new TextEncoder().encode(text);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+function fmtDate(iso) { return iso ? new Date(iso).toLocaleString('fr-FR') : '—'; }
+function money(n, cur) { return (n ?? 0).toLocaleString('fr-FR') + ' ' + (cur || 'XAF'); }
+
+let currentUser = null;
+let plansCache = [];
+
+// ---------- Auth ----------
+let signupMode = false;
+$('toggle-signup').onclick = () => {
+  signupMode = !signupMode;
+  $('login-btn').textContent = signupMode ? 'Créer le compte' : 'Se connecter';
+  $('toggle-signup').textContent = signupMode ? 'Retour à la connexion' : 'Première connexion ? Créer le compte administrateur';
+};
+
+$('login-btn').onclick = async () => {
+  const email = $('login-email').value.trim();
+  const password = $('login-password').value;
+  const msg = $('login-msg');
+  msg.className = 'callout hidden';
+  if (!email || !password) { msg.className = 'callout err'; msg.textContent = 'Renseignez e-mail et mot de passe.'; return; }
+  $('login-btn').disabled = true;
+  try {
+    const { error } = signupMode
+      ? await sb.auth.signUp({ email, password })
+      : await sb.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    if (signupMode) {
+      msg.className = 'callout ok';
+      msg.textContent = 'Compte créé. Si la confirmation par e-mail est activée, vérifiez votre boîte avant de vous connecter.';
+    }
+  } catch (e) {
+    msg.className = 'callout err';
+    msg.textContent = e.message || 'Erreur de connexion.';
+  } finally {
+    $('login-btn').disabled = false;
+  }
+};
+
+$('signout-btn').onclick = () => sb.auth.signOut();
+
+sb.auth.onAuthStateChange((_event, session) => {
+  if (session?.user) { currentUser = session.user; showApp(); }
+  else { currentUser = null; showLogin(); }
+});
+
+function showLogin() {
+  $('login-screen').classList.remove('hidden');
+  $('app').classList.add('hidden');
+}
+async function showApp() {
+  $('login-screen').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('user-email').textContent = currentUser.email;
+  $('settings-email').textContent = 'Connecté en tant que ' + currentUser.email;
+  $('org-id-display').textContent = ORG_ID;
+  $('portal-url-display').textContent = PORTAL_URL;
+  await checkMembership();
+  await loadPlans();
+  await loadDashboard();
+  await loadBatches();
+  await loadCustomers();
+}
+
+async function checkMembership() {
+  const { data, error } = await sb.from('org_members').select('role').eq('organization_id', ORG_ID).maybeSingle();
+  if (!error && !data) {
+    $('claim-banner').classList.remove('hidden');
+  } else {
+    $('claim-banner').classList.add('hidden');
+  }
+}
+$('claim-btn').onclick = async () => {
+  const { error } = await sb.rpc('claim_organization', { p_organization_id: ORG_ID });
+  if (error) { alert(error.message); return; }
+  $('claim-banner').classList.add('hidden');
+  await showApp();
+};
+
+// ---------- Tabs ----------
+document.querySelectorAll('#tabs button').forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll('#tabs button').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('[id^="tab-"]').forEach((s) => s.classList.add('hidden'));
+    $('tab-' + btn.dataset.tab).classList.remove('hidden');
+  };
+});
+
+// ---------- Dashboard ----------
+async function loadDashboard() {
+  const { count: dispo } = await sb.from('vouchers').select('id', { count: 'exact', head: true }).eq('organization_id', ORG_ID).eq('status', 'available');
+  const { count: actifs } = await sb.from('vouchers').select('id', { count: 'exact', head: true }).eq('organization_id', ORG_ID).in('status', ['activated', 'in_use']);
+  const { count: clients } = await sb.from('customers').select('id', { count: 'exact', head: true }).eq('organization_id', ORG_ID);
+  $('stat-vouchers-dispo').textContent = dispo ?? '0';
+  $('stat-vouchers-actifs').textContent = actifs ?? '0';
+  $('stat-clients').textContent = clients ?? '0';
+}
+
+// ---------- Plans ----------
+async function loadPlans() {
+  const { data, error } = await sb.from('plans').select('*').eq('organization_id', ORG_ID).order('created_at');
+  if (error) { console.error(error); return; }
+  plansCache = data || [];
+  const tbody = document.querySelector('#plans-table tbody');
+  tbody.innerHTML = plansCache.map((p) => `
+    <tr><td>${p.name}</td><td>${p.kind}</td><td>${p.duration_minutes ? p.duration_minutes + ' min' : '—'}</td>
+    <td>${money(p.price_minor, p.currency)}</td><td>${p.max_devices}</td>
+    <td><span class="badge ${p.status === 'active' ? 'ok' : 'idle'}">${p.status}</span></td></tr>`).join('') || '<tr><td colspan="6" class="muted">Aucun forfait.</td></tr>';
+
+  const sel = (id, withBlank) => {
+    const el = $(id);
+    el.innerHTML = (withBlank ? '<option value="">— aucun —</option>' : '') +
+      plansCache.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
+  };
+  sel('batch-plan', false);
+  sel('cust-plan', true);
+}
+
+$('plan-create-btn').onclick = async () => {
+  const name = $('plan-name').value.trim();
+  const kind = $('plan-kind').value;
+  const duration_minutes = Number($('plan-duration').value) || null;
+  const price_minor = Number($('plan-price').value) || 0;
+  const max_devices = Number($('plan-devices').value) || 1;
+  if (!name) { alert('Donnez un nom au forfait.'); return; }
+  const { error } = await sb.from('plans').insert({
+    organization_id: ORG_ID, name, kind, duration_minutes, price_minor, currency: 'XAF', max_devices, status: 'active',
+  });
+  if (error) { alert(error.message); return; }
+  $('plan-name').value = ''; $('plan-duration').value = ''; $('plan-price').value = '';
+  await loadPlans();
+};
+
+// ---------- Vouchers ----------
+async function loadBatches() {
+  const { data, error } = await sb.from('voucher_batches').select('*, plans(name)').eq('organization_id', ORG_ID).order('created_at', { ascending: false });
+  if (error) { console.error(error); return; }
+  const tbody = document.querySelector('#batches-table tbody');
+  tbody.innerHTML = (data || []).map((b) => `
+    <tr><td class="mono">${b.prefix}</td><td>${b.plans?.name ?? '—'}</td><td>${b.quantity}</td><td>${fmtDate(b.created_at)}</td>
+    <td><button class="btn small" data-batch="${b.id}" data-prefix="${b.prefix}">Voir</button></td></tr>`).join('') ||
+    '<tr><td colspan="5" class="muted">Aucun lot.</td></tr>';
+  tbody.querySelectorAll('button[data-batch]').forEach((btn) => {
+    btn.onclick = () => showBatchDetail(btn.dataset.batch, btn.dataset.prefix);
+  });
+}
+
+async function showBatchDetail(batchId, prefix) {
+  const { data, error } = await sb.from('vouchers').select('code, status, time_used_minutes, activated_at').eq('batch_id', batchId).order('code');
+  if (error) { alert(error.message); return; }
+  $('batch-detail-card').classList.remove('hidden');
+  $('batch-detail-title').textContent = 'Lot ' + prefix + ' — ' + (data?.length ?? 0) + ' vouchers';
+  const tbody = document.querySelector('#batch-detail-table tbody');
+  const badgeClass = (s) => ({ available: 'idle', sold: 'warn', activated: 'ok', in_use: 'ok', expired: 'err', blocked: 'err' }[s] || 'idle');
+  tbody.innerHTML = (data || []).map((v) => `
+    <tr><td class="mono">${v.code}</td><td><span class="badge ${badgeClass(v.status)}">${v.status}</span></td>
+    <td>${v.time_used_minutes ?? 0} min</td><td>${fmtDate(v.activated_at)}</td></tr>`).join('');
+  $('batch-detail-card').scrollIntoView({ behavior: 'smooth' });
+}
+
+let lastBatchCsv = '';
+$('batch-create-btn').onclick = async () => {
+  const planId = $('batch-plan').value;
+  const qty = Math.max(1, Math.min(500, Number($('batch-qty').value) || 1));
+  const prefix = $('batch-prefix').value.trim().toUpperCase() || 'NXC';
+  if (!planId) { alert('Choisissez un forfait.'); return; }
+  $('batch-create-btn').disabled = true;
+  $('batch-create-btn').innerHTML = '<span class="spin"></span>Génération…';
+  try {
+    const { data: batch, error: batchErr } = await sb.from('voucher_batches').insert({
+      organization_id: ORG_ID, plan_id: planId, quantity: qty, code_length: 12, prefix,
+    }).select().single();
+    if (batchErr) throw batchErr;
+
+    const rows = [];
+    const plainSecrets = [];
+    const usedCodes = new Set();
+    for (let i = 0; i < qty; i++) {
+      let code;
+      do { code = generateVoucherCode(prefix, 12); } while (usedCodes.has(code));
+      usedCodes.add(code);
+      const secret = generateVoucherSecret();
+      const secret_hash = await sha256Hex(secret);
+      plainSecrets.push({ code, secret });
+      rows.push({
+        organization_id: ORG_ID, batch_id: batch.id, plan_id: planId, code, secret_hash,
+        status: 'available', device_limit: 1, session_limit: 1,
+      });
+    }
+    const { error: insErr } = await sb.from('vouchers').insert(rows);
+    if (insErr) throw insErr;
+
+    $('batch-result').classList.remove('hidden');
+    $('batch-secrets').textContent = plainSecrets.map((p) => `${p.code}  |  secret: ${p.secret}`).join('\n');
+    lastBatchCsv = 'code,secret\n' + plainSecrets.map((p) => `${p.code},${p.secret}`).join('\n');
+    await loadBatches();
+    await loadDashboard();
+  } catch (e) {
+    alert('Erreur : ' + e.message);
+  } finally {
+    $('batch-create-btn').disabled = false;
+    $('batch-create-btn').textContent = 'Générer';
+  }
+};
+
+$('batch-export-btn').onclick = () => {
+  if (!lastBatchCsv) return;
+  const blob = new Blob([lastBatchCsv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'vouchers-nuvex.csv'; a.click();
+  URL.revokeObjectURL(url);
+};
+
+// ---------- Customers ----------
+async function loadCustomers() {
+  const { data, error } = await sb.from('customers').select('*, plans(name)').eq('organization_id', ORG_ID).order('created_at', { ascending: false });
+  if (error) { console.error(error); return; }
+  const badgeClass = (s) => ({ active: 'ok', pending_review: 'warn', suspended: 'err', closed: 'idle' }[s] || 'idle');
+  const tbody = document.querySelector('#customers-table tbody');
+  tbody.innerHTML = (data || []).map((c) => `
+    <tr><td class="mono">${c.account_number}</td><td>${c.full_name}</td><td>${c.phone ?? '—'}</td><td>${c.plans?.name ?? '—'}</td>
+    <td><span class="badge ${badgeClass(c.status)}">${c.status}</span></td>
+    <td id="doc-count-${c.id}">…</td>
+    <td><button class="btn small" data-cust="${c.id}">Dossier</button></td></tr>`).join('') ||
+    '<tr><td colspan="7" class="muted">Aucun client enregistré.</td></tr>';
+  tbody.querySelectorAll('button[data-cust]').forEach((btn) => { btn.onclick = () => showCustomerDetail(btn.dataset.cust); });
+
+  for (const c of data || []) {
+    const { count } = await sb.from('customer_documents').select('id', { count: 'exact', head: true }).eq('customer_id', c.id);
+    const el = document.getElementById('doc-count-' + c.id);
+    if (el) el.textContent = count ?? 0;
+  }
+}
+
+$('cust-create-btn').onclick = async () => {
+  const full_name = $('cust-name').value.trim();
+  if (!full_name) { alert('Le nom complet est obligatoire.'); return; }
+  const resultBox = $('cust-create-result');
+  resultBox.classList.add('hidden');
+  try {
+    const { data: accountNumber, error: genErr } = await sb.rpc('generate_account_number', { p_organization_id: ORG_ID });
+    if (genErr) throw genErr;
+    const { data: cust, error: insErr } = await sb.from('customers').insert({
+      organization_id: ORG_ID, account_number: accountNumber, full_name,
+      phone: $('cust-phone').value.trim() || null, email: $('cust-email').value.trim() || null,
+      address: $('cust-address').value.trim() || null, plan_id: $('cust-plan').value || null,
+      status: $('cust-status').value, created_by: currentUser.id,
+    }).select().single();
+    if (insErr) throw insErr;
+    resultBox.className = 'callout ok';
+    resultBox.textContent = `Compte créé : ${cust.account_number}. Ajoutez maintenant ses pièces justificatives dans son dossier.`;
+    $('cust-name').value = ''; $('cust-phone').value = ''; $('cust-email').value = ''; $('cust-address').value = '';
+    await loadCustomers();
+    await loadDashboard();
+    showCustomerDetail(cust.id);
+  } catch (e) {
+    resultBox.className = 'callout err';
+    resultBox.textContent = 'Erreur : ' + e.message;
+  } finally {
+    resultBox.classList.remove('hidden');
+  }
+};
+
+let currentCustomerId = null;
+async function showCustomerDetail(customerId) {
+  currentCustomerId = customerId;
+  const { data: cust, error } = await sb.from('customers').select('*').eq('id', customerId).single();
+  if (error) { alert(error.message); return; }
+  $('customer-detail-card').classList.remove('hidden');
+  $('customer-detail-title').textContent = 'Dossier — ' + cust.full_name + ' (' + cust.account_number + ')';
+  $('customer-status-select').value = cust.status;
+  await loadDocs(customerId);
+  $('customer-detail-card').scrollIntoView({ behavior: 'smooth' });
+}
+
+$('customer-status-save').onclick = async () => {
+  if (!currentCustomerId) return;
+  const { error } = await sb.from('customers').update({ status: $('customer-status-select').value }).eq('id', currentCustomerId);
+  if (error) { alert(error.message); return; }
+  await loadCustomers();
+};
+
+async function loadDocs(customerId) {
+  const { data, error } = await sb.from('customer_documents').select('*').eq('customer_id', customerId).order('uploaded_at', { ascending: false });
+  if (error) { console.error(error); return; }
+  const labels = { id_card: "Pièce d'identité", proof_of_address: 'Justificatif de domicile', utility_bill: 'Facture (ex. SEG)', other: 'Autre' };
+  const tbody = document.querySelector('#docs-table tbody');
+  tbody.innerHTML = (data || []).map((d) => `
+    <tr><td>${labels[d.doc_type] ?? d.doc_type}</td><td>${d.file_name}</td><td>${fmtDate(d.uploaded_at)}</td>
+    <td><span class="badge ${d.verified ? 'ok' : 'warn'}">${d.verified ? 'Vérifié' : 'À vérifier'}</span></td></tr>`).join('') ||
+    '<tr><td colspan="4" class="muted">Aucune pièce téléversée.</td></tr>';
+}
+
+$('doc-upload-btn').onclick = async () => {
+  if (!currentCustomerId) return;
+  const file = $('doc-file').files[0];
+  if (!file) { alert('Choisissez un fichier.'); return; }
+  const docType = $('doc-type').value;
+  const path = `${ORG_ID}/${currentCustomerId}/${Date.now()}-${file.name}`;
+  $('doc-upload-btn').disabled = true;
+  try {
+    const { error: upErr } = await sb.storage.from('kyc-documents').upload(path, file, { upsert: false });
+    if (upErr) throw upErr;
+    const { error: insErr } = await sb.from('customer_documents').insert({
+      customer_id: currentCustomerId, organization_id: ORG_ID, doc_type: docType,
+      storage_path: path, file_name: file.name, uploaded_by: currentUser.id,
+    });
+    if (insErr) throw insErr;
+    $('doc-file').value = '';
+    await loadDocs(currentCustomerId);
+  } catch (e) {
+    alert('Erreur : ' + e.message);
+  } finally {
+    $('doc-upload-btn').disabled = false;
+  }
+};
+
+// Restore session on load
+sb.auth.getSession().then(({ data }) => {
+  if (data.session?.user) { currentUser = data.session.user; showApp(); }
+  else { showLogin(); }
+});
+</script>
+</body>
+</html>

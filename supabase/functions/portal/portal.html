@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>NUVEX ASTRAL Connect — WiFi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0b1220; --navy-2:#111b30; --surface:#16213a; --border:#28395e;
+    --gold:#e8b94d; --text:#eef1f8; --text-dim:#9fb0cf; --ok:#3ecf8e; --err:#ff6b6b; --warn:#ffb85c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% -10%,#1a2744,var(--navy) 60%);
+    color:var(--text);font-family:'Inter',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;
+    padding:24px max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px))}
+  .card{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--border);border-radius:18px;
+    padding:30px 26px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .brand{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:22px}
+  .mark{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--gold),#a97a1f);
+    display:flex;align-items:center;justify-content:center;color:#1a1304;font-weight:700;font-size:22px;
+    font-family:'Space Grotesk';margin-bottom:12px}
+  .brand h1{font-family:'Space Grotesk';font-size:19px;margin:0}
+  .brand h1 span{color:var(--gold)}
+  .brand .sub{font-size:12.5px;color:var(--text-dim);margin-top:4px}
+  label{display:block;font-size:12.5px;color:var(--text-dim);margin:0 0 6px;font-weight:600}
+  input{width:100%;background:var(--navy);border:1px solid var(--border);color:var(--text);
+    padding:13px 14px;border-radius:10px;font-size:16px;letter-spacing:.5px;text-transform:uppercase}
+  input:focus{outline:none;border-color:var(--gold)}
+  .field{margin-bottom:14px}
+  button.main{width:100%;appearance:none;border:none;background:linear-gradient(135deg,var(--gold),#c89530);
+    color:#1a1304;padding:14px;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer;margin-top:4px}
+  button.main:disabled{opacity:.6}
+  button.ghost{width:100%;appearance:none;border:1px solid var(--border);background:transparent;color:var(--text);
+    padding:12px;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer;margin-top:10px}
+  .callout{border-radius:10px;padding:12px 14px;font-size:13.5px;margin:12px 0;text-align:center}
+  .callout.warn{background:rgba(255,184,92,.1);border:1px solid rgba(255,184,92,.35);color:var(--warn)}
+  .callout.ok{background:rgba(62,207,142,.1);border:1px solid rgba(62,207,142,.35);color:var(--ok)}
+  .callout.err{background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.35);color:var(--err)}
+  .hidden{display:none !important}
+  .center{text-align:center}
+  .big-ok{font-size:40px;margin-bottom:6px}
+  .info-row{display:flex;justify-content:space-between;font-size:13.5px;padding:8px 0;border-bottom:1px solid rgba(40,57,94,.5)}
+  .info-row:last-child{border-bottom:none}
+  .info-row .k{color:var(--text-dim)}
+  .footer{text-align:center;margin-top:20px;font-size:11.5px;color:var(--text-dim)}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand">
+    <div class="mark">N</div>
+    <h1>NUVEX ASTRAL <span>Connect</span></h1>
+    <div class="sub">Accédez à Internet avec votre voucher</div>
+  </div>
+
+  <div id="view-failed" class="hidden">
+    <div class="callout err" id="failed-msg">La connexion a échoué.</div>
+    <button class="main" id="retry-btn">Réessayer</button>
+  </div>
+
+  <div id="view-welcome" class="hidden">
+    <div class="center"><div class="big-ok">✅</div></div>
+    <div class="callout ok">Vous êtes connecté à Internet.</div>
+    <div id="welcome-info"></div>
+    <a class="main" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box" href="https://www.google.com">Continuer</a>
+  </div>
+
+  <div id="view-form">
+    <div class="field">
+      <label>Code du voucher</label>
+      <input id="code" placeholder="NXC-XXXXXXXXXXXX" autocapitalize="characters" autocomplete="off" />
+    </div>
+    <div class="field">
+      <label>Secret</label>
+      <input id="secret" placeholder="XXXXXXXXXX" autocapitalize="characters" autocomplete="off" />
+    </div>
+    <div id="check-result"></div>
+    <button class="main" id="connect-btn">Se connecter</button>
+    <button class="ghost" id="manual-btn" type="button">J'ai déjà un compte / ouvrir manuellement</button>
+  </div>
+
+  <div class="footer">NUVEX Technology — Nuvex Connect</div>
+</div>
+
+<script>
+(function () {
+  var qs = new URLSearchParams(window.location.search);
+  var uamip = qs.get('uamip');
+  var uamport = qs.get('uamport') || '3990';
+  var userurl = qs.get('userurl') || '';
+  var res = qs.get('res');
+  var reply = qs.get('reply');
+  var PORTAL_API = 'https://kgpyjvhhroeslehldwrf.supabase.co/functions/v1/portal-api';
+  var SELF_URL = window.location.origin + window.location.pathname;
+
+  function show(id) {
+    ['view-failed', 'view-welcome', 'view-form'].forEach(function (v) {
+      document.getElementById(v).classList.toggle('hidden', v !== id);
+    });
+  }
+
+  if (res === 'failed') {
+    show('view-failed');
+    document.getElementById('failed-msg').textContent = reply
+      ? decodeURIComponent(reply.replace(/\+/g, ' '))
+      : 'Code ou secret invalide, ou voucher déjà utilisé.';
+    document.getElementById('retry-btn').onclick = function () { show('view-form'); };
+  } else if (res === 'success' || qs.get('welcome') === '1') {
+    show('view-welcome');
+    var savedCode = sessionStorage.getItem('nuvex_last_code');
+    if (savedCode) {
+      fetch(PORTAL_API + '?code=' + encodeURIComponent(savedCode))
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d.found) return;
+          var html = '';
+          if (d.planName) html += '<div class="info-row"><span class="k">Forfait</span><span>' + d.planName + '</span></div>';
+          if (d.remainingMinutes != null) html += '<div class="info-row"><span class="k">Temps restant</span><span>' + Math.floor(d.remainingMinutes / 60) + ' h ' + (d.remainingMinutes % 60) + ' min</span></div>';
+          document.getElementById('welcome-info').innerHTML = html;
+        }).catch(function () {});
+    }
+  } else {
+    show('view-form');
+  }
+
+  document.getElementById('manual-btn').onclick = function () {
+    alert("La création d'un compte abonné se fait pour l'instant par un agent Nuvex Connect. Contactez-nous pour ouvrir votre compte.");
+  };
+
+  document.getElementById('connect-btn').onclick = function () {
+    var code = document.getElementById('code').value.trim().toUpperCase();
+    var secret = document.getElementById('secret').value.trim();
+    var resultBox = document.getElementById('check-result');
+    resultBox.innerHTML = '';
+    if (!code || !secret) {
+      resultBox.innerHTML = '<div class="callout err">Renseignez le code et le secret.</div>';
+      return;
+    }
+    if (!uamip) {
+      resultBox.innerHTML = '<div class="callout err">Portail ouvert hors du réseau WiFi Nuvex Connect. Connectez-vous d\'abord au WiFi, puis réessayez.</div>';
+      return;
+    }
+    var btn = document.getElementById('connect-btn');
+    btn.disabled = true;
+    btn.textContent = 'Vérification…';
+
+    fetch(PORTAL_API + '?code=' + encodeURIComponent(code))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.found) {
+          resultBox.innerHTML = '<div class="callout err">Code inconnu. Vérifiez votre carnet de vouchers.</div>';
+          btn.disabled = false; btn.textContent = 'Se connecter';
+          return;
+        }
+        if (d.expired) {
+          resultBox.innerHTML = '<div class="callout err">Ce voucher a expiré.</div>';
+          btn.disabled = false; btn.textContent = 'Se connecter';
+          return;
+        }
+        if (!['available', 'sold', 'activated', 'in_use'].includes(d.status)) {
+          resultBox.innerHTML = '<div class="callout err">Ce voucher n\'est plus utilisable (statut : ' + d.status + ').</div>';
+          btn.disabled = false; btn.textContent = 'Se connecter';
+          return;
+        }
+        sessionStorage.setItem('nuvex_last_code', code);
+        var successUrl = SELF_URL + '?welcome=1';
+        var action = 'http://' + uamip + ':' + uamport + '/logon';
+        var form = document.createElement('form');
+        form.method = 'GET';
+        form.action = action;
+        function addField(name, value) {
+          var input = document.createElement('input');
+          input.type = 'hidden'; input.name = name; input.value = value;
+          form.appendChild(input);
+        }
+        addField('username', code);
+        addField('password', secret);
+        addField('userurl', successUrl);
+        document.body.appendChild(form);
+        form.submit();
+      })
+      .catch(function () {
+        resultBox.innerHTML = '<div class="callout warn">Vérification impossible (hors ligne ?). Tentative de connexion directe…</div>';
+        sessionStorage.setItem('nuvex_last_code', code);
+        var successUrl2 = SELF_URL + '?welcome=1';
+        var action2 = 'http://' + uamip + ':' + uamport + '/logon';
+        var form2 = document.createElement('form');
+        form2.method = 'GET'; form2.action = action2;
+        [['username', code], ['password', secret], ['userurl', successUrl2]].forEach(function (pair) {
+          var input = document.createElement('input');
+          input.type = 'hidden'; input.name = pair[0]; input.value = pair[1];
+          form2.appendChild(input);
+        });
+        document.body.appendChild(form2);
+        form2.submit();
+      });
+  };
+})();
+</script>
+</body>
+</html>
