@@ -1,0 +1,58 @@
+NUVEX ASTRAL CONNECT — PONT RADIUS
+===================================
+Ce dossier fait fonctionner automatiquement la validation des codes WiFi.
+Suis les 4 étapes dans l'ordre, sur l'ordinateur qui restera allumé.
+
+ÉTAPE 1 — Installer Node.js (une seule fois, si pas déjà fait)
+----------------------------------------------------------------
+Va sur https://nodejs.org et télécharge la version "LTS" (recommandée).
+Installe-la comme n'importe quel logiciel (suivant/suivant/terminer).
+
+ÉTAPE 2 — Récupérer ta clé secrète Supabase (une seule fois)
+----------------------------------------------------------------
+1. Va sur https://supabase.com/dashboard et connecte-toi.
+2. Ouvre le projet "nuvex-astral-connect" (kgpyjvhhroeslehldwrf).
+3. Dans le menu de gauche : Project Settings > Data API (ou "API").
+4. Trouve la ligne "service_role" (PAS "anon", PAS "publishable").
+5. Clique sur "Reveal" puis copie la longue clé qui s'affiche.
+6. Ouvre le fichier ".env" de ce dossier (clic droit > Ouvrir avec > Bloc-notes).
+7. Remplace COLLE_ICI_TA_CLE_SERVICE_ROLE par la clé copiée.
+8. Enregistre et ferme.
+
+⚠️ Cette clé est confidentielle — ne l'envoie à personne, ne la mets jamais
+sur un site ou dans un message public.
+
+ÉTAPE 3 — Démarrer le pont
+----------------------------------------------------------------
+- Sur Windows : double-clique sur "demarrer-windows.bat"
+- Sur Mac     : double-clique sur "demarrer-mac-linux.command"
+  (si Mac refuse en disant "éditeur non identifié", fais clic droit dessus
+  puis "Ouvrir", et confirme)
+
+Une fenêtre noire s'ouvre. Si tout va bien, tu dois voir deux lignes comme :
+  [radius] Serveur d'authentification à l'écoute sur le port UDP 1812
+  [radius-acct] Serveur d'accounting à l'écoute sur le port UDP 1813
+
+Laisse cette fenêtre OUVERTE tout le temps que tu veux que le WiFi
+fonctionne. Si tu la fermes, plus personne ne peut se connecter.
+
+ÉTAPE 4 — Trouver l'adresse de cet ordinateur sur le réseau
+----------------------------------------------------------------
+Tu en auras besoin pour configurer le routeur (voir l'autre fiche PDF).
+- Windows : ouvre l'invite de commandes (touche Windows, tape "cmd", Entrée),
+  tape "ipconfig" et Entrée. Cherche la ligne "Adresse IPv4" (ex. 192.168.1.50).
+- Mac : Réglages Système > Wi-Fi (ou Réseau) > clique sur ton réseau >
+  l'adresse IP s'affiche directement.
+
+Note bien ce numéro (ex. 192.168.1.50) — c'est ce qu'on va utiliser dans le
+champ "Radius Server IP" du routeur.
+
+EN CAS DE PROBLÈME
+----------------------------------------------------------------
+- "command not found" / "npm n'est pas reconnu" → Node.js n'est pas installé
+  correctement, recommence l'étape 1 et redémarre l'ordinateur.
+- Tout est refusé même avec un bon code → vérifie que le "Shared Secret"
+  dans DD-WRT est EXACTEMENT celui du fichier .env (copier-coller, jamais
+  retapé à la main).
+- Rien ne se passe du tout → vérifie que cet ordinateur et le routeur sont
+  bien sur le même réseau, et que la fenêtre noire est toujours ouverte.
