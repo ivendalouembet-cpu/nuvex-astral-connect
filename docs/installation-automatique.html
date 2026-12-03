@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Nuvex ASTRAL Connect — Installation automatique</title>
+<style>
+  @page { size: A4; margin: 20mm 16mm 18mm; }
+  :root {
+    --navy: #0b1f3a; --navy-2: #12294f; --gold: #b8872b; --gold-light: #f2cd82;
+    --ink: #1c2430; --muted: #5b6676; --line: #dde2ea; --bg-soft: #f6f7fa;
+    --ok: #1c7a4d; --warn: #9a5a00; --err: #a6342b;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: 'Inter', Arial, sans-serif; color: var(--ink); font-size: 11.5px; line-height: 1.55; margin: 0; }
+  h1, h2, h3 { font-family: 'Space Grotesk', 'Inter', sans-serif; color: var(--navy); margin: 0 0 6px; }
+  h1 { font-size: 26px; } h2 { font-size: 16px; margin-top: 0; }
+  h3 { font-size: 12.5px; color: var(--navy-2); text-transform: uppercase; letter-spacing: 0.04em; }
+  p { margin: 0 0 8px; }
+  .muted { color: var(--muted); }
+  .section { page-break-before: always; padding-top: 2mm; }
+  .section:first-child { page-break-before: avoid; }
+  .cover { page-break-before: avoid; text-align: center; padding-top: 55mm; }
+  .cover .brand { font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); font-weight: 700; margin-bottom: 18px; }
+  .cover h1 { font-size: 30px; margin-bottom: 8px; }
+  .cover .sub { font-size: 14px; color: var(--muted); margin-bottom: 30px; }
+  .callout { border-left: 4px solid var(--gold); background: var(--bg-soft); padding: 10px 14px; border-radius: 4px; margin: 12px 0; }
+  .callout.warn { border-left-color: var(--warn); } .callout.err { border-left-color: var(--err); } .callout.ok { border-left-color: var(--ok); }
+  .callout b { color: var(--navy); }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 10.8px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--bg-soft); color: var(--navy-2); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.03em; }
+  code, .mono { font-family: ui-monospace, Menlo, monospace; font-size: 10.5px; background: var(--bg-soft); padding: 1px 5px; border-radius: 3px; }
+  .steps { counter-reset: step; list-style: none; margin: 0 0 14px; padding: 0; }
+  .steps li { counter-increment: step; position: relative; padding: 4px 0 10px 30px; border-left: 1.5px solid var(--line); margin-left: 11px; }
+  .steps li:last-child { border-left-color: transparent; }
+  .steps li::before { content: counter(step); position: absolute; left: -12px; top: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 10.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .steps li b { color: var(--navy); }
+  footer.pagefoot { position: fixed; bottom: 4mm; left: 16mm; right: 16mm; font-size: 8.5px; color: var(--muted); display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 4px; }
+  .kv { width: 100%; border-collapse: collapse; margin: 8px 0 16px; }
+  .kv th { width: 40%; }
+  .big-mono { font-family: ui-monospace, Menlo, monospace; font-size: 13px; background: var(--bg-soft); padding: 6px 10px; border-radius: 6px; display: inline-block; font-weight: 700; color: var(--navy); }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="brand">Nuvex Technology</div>
+  <h1>Installation automatique</h1>
+  <div class="sub">Le système qui valide les vouchers tout seul, sans surveillance manuelle</div>
+  <p class="muted">Suis les 5 étapes dans l'ordre. Chaque étape dit exactement quoi faire.<br>Rien à comprendre en détail — juste à suivre.</p>
+</section>
+
+<section class="section">
+  <h3>Avant de commencer</h3>
+  <h2>Ce qu'il te faut sous la main</h2>
+  <table class="kv">
+    <tr><th>Le routeur Linksys</th><td>WRT54GL v1.1 — celui qui va gérer les connexions</td></tr>
+    <tr><th>Le D-Link DSL-2750B</th><td>MAC BC:F6:85:58:3D:D8 — restera en diffusion WiFi</td></tr>
+    <tr><th>Ce PC portable</th><td>Doit rester allumé pendant que le WiFi doit fonctionner</td></tr>
+    <tr><th>Un câble réseau (Ethernet)</th><td>Pour connecter le PC au Linksys pendant l'installation</td></tr>
+    <tr><th>Le dossier "nuvex-astral-radius-bridge"</th><td>Déjà envoyé — à dézipper sur ce PC</td></tr>
+  </table>
+
+  <div class="callout warn">
+    <b>Une seule vraie précaution :</b> à l'étape 2, ne débranche JAMAIS le courant du Linksys pendant qu'il installe le nouveau logiciel. Ça prend 2 à 3 minutes. Une coupure de courant à ce moment précis peut l'endommager. Le reste n'a aucun risque.
+  </div>
+</section>
+
+<section class="section">
+  <h3>Étape 1 / 5</h3>
+  <h2>Démarrer le pont sur ce PC</h2>
+  <p>Fait en détail dans <b>LISEZ-MOI.txt</b>, fourni dans le dossier. En résumé :</p>
+  <ol class="steps">
+    <li>Dézippe le dossier <code>nuvex-astral-radius-bridge</code> n'importe où sur ce PC.</li>
+    <li>Installe Node.js si ce n'est pas déjà fait (nodejs.org, version "LTS").</li>
+    <li>Ouvre le fichier <code>.env</code> et colle ta clé Supabase "service_role" (voir LISEZ-MOI.txt pour l'endroit exact).</li>
+    <li>Double-clique sur <code>demarrer-windows.bat</code> (Windows) ou <code>demarrer-mac-linux.command</code> (Mac).</li>
+    <li>Vérifie que la fenêtre affiche bien les deux lignes "à l'écoute sur le port UDP…". Laisse-la ouverte.</li>
+  </ol>
+  <p>Retiens le secret partagé déjà généré pour toi — il sert à l'étape 3 :</p>
+  <p style="text-align:center; margin: 16px 0;"><span class="big-mono">JVxrsp_Ow6Jqqjtss44pyxSQgUEKPTXa</span></p>
+</section>
+
+<section class="section">
+  <h3>Étape 2 / 5</h3>
+  <h2>Installer le nouveau logiciel sur le Linksys (DD-WRT)</h2>
+  <ol class="steps">
+    <li><b>Branche</b> ce PC au Linksys avec le câble réseau (un des 4 ports numérotés, pas le port "Internet").</li>
+    <li><b>Ouvre un navigateur</b> et va sur <code>192.168.1.1</code>. Connecte-toi (identifiants habituels du Linksys, souvent <code>admin</code>/<code>admin</code> s'ils n'ont jamais été changés).</li>
+    <li><b>Va sur dd-wrt.com</b>, section "Router Database", cherche exactement <code>Linksys WRT54GL</code>. Cette page te donne le bon fichier à télécharger ET la marche à suivre exacte pour CE modèle précis — suis SES instructions d'installation à la lettre (le fichier et le mode d'emploi changent parfois, mieux vaut prendre la version la plus à jour directement depuis le site officiel plutôt qu'un fichier que je te donnerais ici, qui pourrait être périmé d'ici que tu le lises).</li>
+    <li>Dans l'interface Linksys, c'est en général sous <code>Administration &gt; Firmware Upgrade</code> (ou "Mise à jour du micrologiciel") que tu choisis le fichier téléchargé et lances l'installation.</li>
+    <li><b>Attends</b> 2 à 3 minutes sans rien toucher. Le routeur redémarre tout seul.</li>
+    <li>Une fois redémarré, réaccède à <code>192.168.1.1</code> — l'interface doit maintenant avoir l'apparence de DD-WRT (différente de l'originale Linksys).</li>
+  </ol>
+</section>
+
+<section class="section">
+  <h3>Étape 3 / 5</h3>
+  <h2>Activer le portail de connexion (Hotspot)</h2>
+  <p>Dans la nouvelle interface DD-WRT, cherche l'onglet <b>Services</b>, puis le sous-onglet <b>Hotspot</b>. Les noms exacts des champs peuvent légèrement varier selon la version — repère les champs qui ressemblent à ceux-ci :</p>
+  <table class="kv">
+    <tr><th>Activer CoovaChilli / Chillispot</th><td>Enable</td></tr>
+    <tr><th>Interface</th><td>LAN &amp; WLAN (ou "br0")</td></tr>
+    <tr><th>Radius Server IP (Radius 1)</th><td>L'adresse IP de ce PC trouvée à l'étape 1 de LISEZ-MOI.txt (ex. <code>192.168.1.50</code>)</td></tr>
+    <tr><th>Radius Auth Port</th><td><code>1812</code></td></tr>
+    <tr><th>Radius Accounting Port</th><td><code>1813</code></td></tr>
+    <tr><th>Shared Secret / Radius Secret</th><td><span class="mono">JVxrsp_Ow6Jqqjtss44pyxSQgUEKPTXa</span> — copier-coller, jamais retaper</td></tr>
+    <tr><th>NAS ID</th><td><code>nuvex-connect</code> (ou laisser la valeur par défaut)</td></tr>
+  </table>
+  <div class="callout">
+    <b>Pourquoi l'adresse IP du PC et pas autre chose :</b> c'est ce PC qui fait tourner le programme qui vérifie les codes (étape 1). Le Linksys doit savoir où l'appeler.
+  </div>
+  <div class="callout warn">
+    Si ce PC portable change de réseau WiFi ou redémarre, son adresse IP peut changer. Si plus rien ne marche du jour au lendemain, revérifie d'abord cette adresse (LISEZ-MOI.txt, étape 4) et remets-la à jour ici si besoin.
+  </div>
+  <p>Sauvegarde (bouton "Save" puis "Apply Settings").</p>
+</section>
+
+<section class="section">
+  <h3>Étape 4 / 5</h3>
+  <h2>Reconnecter le D-Link en diffusion WiFi</h2>
+  <p>Reprends les étapes de la fiche précédente (« Fiche 2 — Configuration du D-Link ») : DHCP désactivé sur le D-Link, câble LAN-à-LAN entre le Linksys et le D-Link, WiFi activé avec le SSID « Nuvex-ASTRAL-Connect ».</p>
+</section>
+
+<section class="section">
+  <h3>Étape 5 / 5</h3>
+  <h2>Tester avec un vrai voucher</h2>
+  <ol class="steps">
+    <li>Connecte un téléphone au WiFi « Nuvex-ASTRAL-Connect ».</li>
+    <li>Une page de connexion doit s'ouvrir automatiquement (sinon, ouvre n'importe quel site dans le navigateur du téléphone).</li>
+    <li>Prends n'importe quel voucher du carnet déjà imprimé (ex. le premier, plan « 1 heure WiFi ») et entre son code et son secret.</li>
+    <li>Si tout est bien branché : accès Internet accordé, pour la durée du plan (1h, 24h ou 7j selon le voucher utilisé).</li>
+    <li>Dans la fenêtre noire du pont (étape 1), une ligne doit apparaître : <code>... → ACCEPT</code>.</li>
+  </ol>
+  <div class="callout ok">
+    <b>Ces vouchers sont déjà réels</b> — ils sont enregistrés dans la base de données de l'application (organisation « Nuvex Connect », 3 plans : 1h/300F, 24h/1000F, 7j/5000F). Aucune étape supplémentaire n'est nécessaire pour qu'ils fonctionnent : ce sont exactement les mêmes que sur le carnet papier.
+  </div>
+  <div class="callout err">
+    <b>Si le téléphone n'est pas redirigé vers une page de connexion</b> : c'est probablement l'étape 3 (Hotspot) qui n'est pas encore bien activée sur le Linksys. Recommence cette étape avant d'aller plus loin.
+  </div>
+</section>
+
+<footer class="pagefoot">
+  <span>Nuvex ASTRAL Connect — Guide d'installation confidentiel</span>
+  <span>Nuvex Technology · Libreville, Gabon</span>
+</footer>
+
+</body>
+</html>
